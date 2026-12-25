@@ -4,8 +4,8 @@ Project Research Laboratory (PRL) by **Elsa Felts**, supervised by **Prof. Dimo 
 
 This project compares more than 250 derivative-free optimization algorithms archived on the [COCO platform](https://coco-platform.org/) (Comparing Continuous Optimizers), across years, dimensions and test suites, using **Expected Running Time (ERT)** as the performance measure.
 
-- 📄 **Final report:** [report/Project Research Laboratory Elsa Felts.pdf](report/Project%20Research%20Laboratory%20Elsa%20Felts.pdf)
-- 🎤 **Presentation slides:** [report/PRL_presentation_Final_version (3).pdf](report/PRL_presentation_Final_version%20%283%29.pdf)
+- **Final report:** [report/PRL_report_Elsa_Felts.pdf](report/PRL_report_Elsa_Felts.pdf)
+- **Presentation slides:** [report/PRL_presentation_Elsa_Felts.pdf](report/PRL_presentation_Elsa_Felts.pdf)
 
 ## Main findings
 
@@ -30,9 +30,8 @@ Target precisions used: `1e-1`, `1e-2`, `1e-3`, `1e-5`, `1e-8`. Algorithms with 
 ├── README.md
 ├── requirements.txt
 ├── report/
-│   ├── Project Research Laboratory Elsa Felts.pdf       # final report
-│   ├── Final_version_of_the_PRL_report TRUE FINAL.pdf   # identical copy of the final report
-│   └── PRL_presentation_Final_version (3).pdf           # presentation slides
+│   ├── PRL_report_Elsa_Felts.pdf         # final report (December 31, 2025)
+│   └── PRL_presentation_Elsa_Felts.pdf   # presentation slides
 └── notebooks/
     ├── bbob/          # BBOB noiseless suite
     ├── bbob-noisy/    # BBOB noisy suite
