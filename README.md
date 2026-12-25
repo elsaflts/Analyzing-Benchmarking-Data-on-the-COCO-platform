@@ -1,144 +1,106 @@
-# COCO BBOB Benchmark Analysis
+# Analyzing Benchmarking Data on the COCO Platform
 
-This repository contains Jupyter notebooks used to analyze the COCO (Comparing Continuous Optimizers) benchmark data in order to identify top-performing derivative-free optimization algorithms using **Expected Running Time (ERT)**.
+Project Research Laboratory (PRL) by **Elsa Felts**, supervised by **Prof. Dimo Brockhoff** (2025).
 
-The analysis covers **three test suites**:
-- **BBOB Noiseless**
-- **BBOB Noisy**
-- **BBOB Bi-Objective**
+This project compares more than 250 derivative-free optimization algorithms archived on the [COCO platform](https://coco-platform.org/) (Comparing Continuous Optimizers), across years, dimensions and test suites, using **Expected Running Time (ERT)** as the performance measure.
 
-For each test suite, two complementary methods are implemented:
-1. **Strict Winner Method** – selects the absolute best algorithm (minimum ERT)
-2. **Factor Method** – selects near-optimal algorithms within a chosen performance factor
+- 📄 **Final report:** [report/Project Research Laboratory Elsa Felts.pdf](report/Project%20Research%20Laboratory%20Elsa%20Felts.pdf)
+- 🎤 **Presentation slides:** [report/PRL_presentation_Final_version (3).pdf](report/PRL_presentation_Final_version%20%283%29.pdf)
 
+## Main findings
 
+- **BBOB noiseless:** no single algorithm dominates; many algorithms compete depending on dimension and function.
+- **BBOB noisy:** a small group of algorithms consistently leads.
+- **BBOB bi-objective:** one algorithm clearly outperforms the others across dimensions.
 
-## Execution Order (IMPORTANT)
+See the report for the full tables, figures and discussion.
 
-Notebooks **must be run in the correct order**, as several steps depend on CSV files generated earlier.
+## Method
 
----
+For every test suite, each (dimension, function, target precision) triple is analyzed with two complementary methods:
 
-## 1. BBOB Noiseless Test Suite
+1. **Strict winner method** – keeps the single algorithm with the smallest ERT.
+2. **Factor method** – keeps every algorithm whose ERT is within a chosen factor α of the best ERT (near-optimal algorithms).
 
-### 1.1 Strict Winner Method (per year)
+Target precisions used: `1e-1`, `1e-2`, `1e-3`, `1e-5`, `1e-8`. Algorithms with infinite ERT (target never reached) are discarded.
 
-Run each year independently (data loading is time-consuming):
+## Repository structure
 
-Best Alg YYYY.ipynb 
+```
+├── README.md
+├── requirements.txt
+├── report/
+│   ├── Project Research Laboratory Elsa Felts.pdf       # final report
+│   ├── Final_version_of_the_PRL_report TRUE FINAL.pdf   # identical copy of the final report
+│   └── PRL_presentation_Final_version (3).pdf           # presentation slides
+└── notebooks/
+    ├── bbob/          # BBOB noiseless suite
+    ├── bbob-noisy/    # BBOB noisy suite
+    └── bbob-biobj/    # BBOB bi-objective suite
+```
 
-Each notebook outputs: results/best_algos_YYYY.csv
+Each suite folder contains the same three steps, numbered in execution order:
 
----
+| Step | Notebook | What it does |
+|------|----------|--------------|
+| 1 | `1_best_alg_*_YYYY.ipynb` (one per year) | Strict winner method for one year of COCO data |
+| 2 | `2_comparing_years*.ipynb` | Merges all years into the global best algorithms and summary tables |
+| 3 | `3_factor_method*.ipynb` | Factor method and COCO comparison plots |
 
-### 1.2 Aggregate Results Across Years
+Years covered:
 
-After all yearly notebooks are executed: 
+| Suite | Folder | Years |
+|-------|--------|-------|
+| BBOB noiseless | `notebooks/bbob/` | 2009, 2010, 2012, 2013, 2015–2023 |
+| BBOB noisy | `notebooks/bbob-noisy/` | 2009, 2010, 2012, 2016 |
+| BBOB bi-objective | `notebooks/bbob-biobj/` | 2016, 2019, 2021, 2022, 2023 |
 
-comparing years for the BBOB test Suite.ipynb
+## Getting started
 
-Output: 
+```bash
+pip install -r requirements.txt
+jupyter notebook
+```
 
-results/global_best_algos.csv
+The benchmark data does not need to be downloaded by hand: `cocopp.load(...)` fetches it from the COCO data archive on first use and caches it locally. Expect the first run of each yearly notebook to be slow.
 
+## Execution order (important)
 
-This file is required for the factor method.
+The notebooks must be run **in order, inside each suite folder**, because each step reads CSV files written by the previous one. All files are written to a `results/` folder created next to the notebooks (for example `notebooks/bbob/results/`). These generated files are not included in the repository.
 
----
+### 1. BBOB noiseless – `notebooks/bbob/`
 
-### 1.3 Factor Method (Near-Optimal Algorithms)
+| Step | Notebook | Reads | Writes (in `results/`) |
+|------|----------|-------|------------------------|
+| 1 | `1_best_alg_YYYY.ipynb` (every year) | COCO archive | `best_algos_YYYY.csv` |
+| 2 | `2_comparing_years.ipynb` | `best_algos_*.csv` | `global_best_algos.csv`, `bbob_lowest_target.csv` |
+| 3 | `3_factor_method.ipynb` | `global_best_algos.csv` | `within_factor_algorithms.csv`, `counts_by_dimension.csv`, `ranking_table.csv` |
 
-Factor method with the bbob test suite.ipynb
+### 2. BBOB noisy – `notebooks/bbob-noisy/`
 
-This notebook:
-- Uses `global_best_algos.csv`
-- Prompts the user to choose a performance factor α
-- Extracts all algorithms within α × best ERT
+| Step | Notebook | Reads | Writes (in `results/`) |
+|------|----------|-------|------------------------|
+| 1 | `1_best_alg_noisy_YYYY.ipynb` (every year) | COCO archive | `bbob-noisy_YYYY.csv` |
+| 2 | `2_comparing_years_noisy.ipynb` | `bbob-noisy_*.csv` | `global_best_algos_bbob-noisy.csv` |
+| 3 | `3_factor_method_noisy.ipynb` | `global_best_algos_bbob-noisy.csv` | `within_factor_algorithms_bbob-noisy.csv`, `counts_by_dimension_bbob-noisy.csv` |
 
----
+### 3. BBOB bi-objective – `notebooks/bbob-biobj/`
 
-## 2. BBOB Noisy Test Suite
-
-### 2.1 Strict Winner Method (per year)
-
-Run: 
-
-BBOB noisy YYYY.ipynb
-
-Each notebook outputs:
-
-results/best_algos_noisy_YYYY.csv
-
----
-
-### 2.2 Aggregate Results Across Years
-
-comparing years for the BBOB - noisy test Suite.ipynb
-
-
----
-
-### 2.3 Factor Method
-
-
-
-Factor method with the bbob noisy test suite.ipynb
-
-
----
-
-## 3. BBOB Bi-Objective Test Suite
-
-### 3.1 Strict Winner Method (per year)
-
-
-Run
-BBOB biobj YYYY.ipynb
-
-
-Each notebook outputs:
-
-
-results/best_algos_biobj_YYYY.csv
-
-
----
-
-### 3.2 Aggregate Results Across Years
-
-
-
-comparing years for the BBOB - biobj test Suite.ipynb
-
-
----
-
-### 3.3 Factor Method
-
-
-
-Factor method with the bbob biobj test suite.ipynb
-
-
----
-
-## Final Analysis
-
-
-
-Final Results.ipynb
-
-
-This notebook consolidates results from all three test suites and produces the final tables and visualizations.
-
----
+| Step | Notebook | Reads | Writes (in `results/`) |
+|------|----------|-------|------------------------|
+| 1 | `1_best_alg_biobj_YYYY.ipynb` (every year) | COCO archive | `bbob-biobj_YYYY.csv` |
+| 2 | `2_comparing_years_biobj.ipynb` | `bbob-biobj_*.csv` | `global_best_algos_bbob-biobj.csv` |
+| 3 | `3_factor_method_biobj.ipynb` | `global_best_algos_bbob-biobj.csv` | `within_factor_algorithms_bbob-biobj.csv`, `counts_by_dimension_bbob-biobj.csv` |
 
 ## Notes
 
-- All analyses rely on **Expected Running Time (ERT)** from the COCO platform.
-- Algorithms with infinite ERT are automatically discarded.
-- Notebooks are intentionally split by year to limit runtime and memory usage.
-- The `ppdata/` directory must contain the COCO benchmark data and is not included in this repository.
+- Steps 2 and 3 are interactive: they ask for a target precision, the number of best algorithms to display, and the factor α (default 2).
+- The yearly notebooks are split on purpose to limit runtime and memory usage.
+- The comparison plots produced by `cocopp.main(...)` are written to a `ppdata/` folder, which is generated and not included here.
+- If COCO raises `There is more than a single entry associated with folder ...`, delete that folder from the local `cocopp` cache and run the cell again; the data is downloaded again automatically.
 
+## References
 
-
+1. N. Hansen, A. Auger, R. Ros, O. Mersmann, M. Schoenauer. *Real-Parameter Black-Box Optimization Benchmarking: Presentation of the Noiseless Functions.* GECCO, 2010.
+2. N. Hansen, A. Auger, D. Brockhoff, T. Tušar. *Anytime Performance Assessment in Blackbox Optimization Benchmarking.* IEEE Transactions on Evolutionary Computation, 26(6):1293–1305, 2022.
+3. COCO platform: https://coco-platform.org/

@@ -1,0 +1,4 @@
+cocopp
+numpy
+pandas
+notebook
